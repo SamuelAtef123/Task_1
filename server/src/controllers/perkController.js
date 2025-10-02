@@ -70,7 +70,44 @@ export async function createPerk(req, res, next) {
 // TODO
 // Update an existing perk by ID and validate only the fields that are being updated 
 export async function updatePerk(req, res, next) {
-  
+  try {
+    const { id } = req.params; // Get ID from URL parameters
+    const { title } = req.body; // Get title from request body
+
+    // Validate input
+    if (!id || !title) {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'ID and title are required',
+      });
+    }
+
+    // Find and update the perk
+    const updatedPerk = await Perk.findByIdAndUpdate(
+      id,
+      { title },
+      { new: true, runValidators: true } // Return updated document and run validators
+    );
+
+    // Check if perk exists
+    if (!updatedPerk) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'Perk not found',
+      });
+    }
+
+    // Send success response
+    res.status(200).json({
+      status: 'success',
+      data: {
+        perk: updatedPerk,
+      },
+    });
+  } catch (error) {
+    // Pass error to Express error handler
+    next(error);
+  }
 }
 
 
